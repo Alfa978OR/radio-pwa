@@ -194,6 +194,44 @@
       scheduleRetry();
     });
   </script>
+<script>
+(function () {
+  var audio = document.getElementById("radio");
+  if (!audio) return;
+
+  function send(event, seconds) {
+    var body = JSON.stringify({
+      event: event,                       // "play" | "pause" | "listen"
+      seconds: Math.round(seconds || 0),  // listened time for "listen"
+      host: location.hostname,
+      path: location.pathname
+    });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon("/api/event", new Blob([body], { type: "application/json" }));
+    } else {
+      fetch("/api/event", { method: "POST", body: body, keepalive: true });
+    }
+  }
+
+  var startedAt = null;
+
+  audio.addEventListener("playing", function () {
+    startedAt = Date.now();
+    send("play", 0);
+  });
+
+  function stop() {
+    if (startedAt !== null) {
+      send("listen", (Date.now() - startedAt) / 1000);
+      startedAt = null;
+    }
+    send("pause", 0);
+  }
+
+  audio.addEventListener("pause", stop);
+  window.addEventListener("pagehide", stop);
+})();
+</script>
 </body>
 </html>
 
