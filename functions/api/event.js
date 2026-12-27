@@ -19,4 +19,3 @@ export async function onRequestPost({ request, env }) {
 
   return new Response(null, { status: 204 });
 }
- Add audio event endpoint
